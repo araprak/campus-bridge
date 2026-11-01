@@ -6,6 +6,12 @@ const dependencies: (keyof Answers)[][] = [
 ];
 const equal = (a: unknown,b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Show the plan handoff only after a successful save changes this visit's answers. */
+export function hasUpdatedPreferences(initial: Answers, current: Answers, saved: boolean) {
+  return saved && (Object.keys({ ...initial, ...current }) as (keyof Answers)[])
+    .some(key => !equal(initial[key], current[key]));
+}
+
 /** Rebase only the edited values. Dependent changes require an explicit review. */
 export function preferencePatch(base: Answers, current: Answers, draft: Partial<Answers>) {
   const keys = (Object.keys(draft) as (keyof Answers)[]).filter(key=>!equal(base[key],draft[key]));

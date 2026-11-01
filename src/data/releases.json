@@ -1,5 +1,55 @@
 [
   {
+    "version": "2.9.0",
+    "label": "v2.9.0",
+    "kind": "release",
+    "date": "2026-11-01",
+    "title": "Clearer preferences, provider reviews and group tools",
+    "notesPath": "docs/releases/v2.9.0.md",
+    "features": [
+      {
+        "title": "Shared: Clearer preference editing",
+        "summary": "Use one Cancel control at the top right of each section, then open the updated plan after saving changed preferences."
+      },
+      {
+        "title": "Shared: Providers before explanations",
+        "summary": "See home internet providers immediately and expand service details or housing guidance when needed."
+      },
+      {
+        "title": "Shared: Provider reviews",
+        "summary": "Open Google business reviews for internet, electricity, cellular, rental and car-shipping providers, with a full-listing fallback."
+      },
+      {
+        "title": "Shared: Readable route actions",
+        "summary": "Read the campus transit action with explicit high-contrast colors."
+      },
+      {
+        "title": "Group A: Simpler tool headings",
+        "summary": "Remove numbered feature-set labels from the student-facing tools."
+      },
+      {
+        "title": "Group A: Housing and arrival cleanup",
+        "summary": "Hide the housing-cost calculator in the Group A explorer and make arrival directions readable."
+      },
+      {
+        "title": "Group B: Page and guidance translations",
+        "summary": "Translate public pages and student guidance alongside the controls using bundled language dictionaries."
+      },
+      {
+        "title": "Group B: Saving after editing",
+        "summary": "Place each tool\u2019s optional account-saving controls below its entries."
+      },
+      {
+        "title": "Group B: Budget guidance for new students",
+        "summary": "Start with sourced price references and automatic estimates, with optional quote fields and explicit unknown costs."
+      },
+      {
+        "title": "Group B: Editable reminder times",
+        "summary": "Edit date, time and time zone as a draft, then apply the reminder update before saving or exporting."
+      }
+    ]
+  },
+  {
     "version": "2.8.0",
     "label": "v2.8.0",
     "kind": "release",
@@ -129,7 +179,7 @@
       },
       {
         "title": "About journey",
-        "summary": "Read the team’s journey from a student research project to the First 30 Days Navigator before the team photos and names."
+        "summary": "Read the team\u2019s journey from a student research project to the First 30 Days Navigator before the team photos and names."
       }
     ]
   },
@@ -147,7 +197,7 @@
       },
       {
         "title": "Team About page",
-        "summary": "See the four team members’ supplied photos and names on the approved About page."
+        "summary": "See the four team members\u2019 supplied photos and names on the approved About page."
       },
       {
         "title": "Linked release documents",
@@ -155,7 +205,7 @@
       },
       {
         "title": "Verified change-log entries",
-        "summary": "All 113 original entries remain available with implemented and verified status from the project owner’s October 24 confirmation."
+        "summary": "All 113 original entries remain available with implemented and verified status from the project owner\u2019s October 24 confirmation."
       }
     ]
   },
@@ -270,7 +320,7 @@
     "label": "v1.2",
     "kind": "historical",
     "title": "Expanded customer-journey feedback and usability requests",
-    "period": "October 6–7, 2026",
+    "period": "October 6\u20137, 2026",
     "notesPath": "docs/history/v1.2.md",
     "count": 14,
     "statuses": [

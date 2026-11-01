@@ -70,3 +70,14 @@
 
 .loadingGuard{border:0;margin:0;padding:0;min-width:0}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.budgetGuide { padding: 18px; margin: 20px 0; border: 1px solid #cfddd3; border-radius: 10px; background: #f3f8f2; }
+.budgetGuide h3 { margin-top: 0; }
+.budgetGuide ol, .budgetGuide ul { padding-inline-start: 22px; font-size: 14px; line-height: 1.8; }
+.budgetGuide li + li { margin-top: 10px; }
+.budgetGuide p { font-size: 13px; }
+.budgetGuide summary, .amountOverride summary { cursor: pointer; font-size: 13px; font-weight: 600; line-height: 1.6; padding: 8px 0; }
+.amountOverride .field { margin-top: 12px; }
+.reminderEditor { margin-top: 18px; }
+.reminderEditor .formRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 650px) { .reminderEditor .formRow { grid-template-columns: minmax(0, 1fr); gap: 0; } }

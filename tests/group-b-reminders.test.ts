@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeCalendarText, readStudentReminders, reminderCalendar, reminderStatus, resolveReminderDeadline, type StudentReminder } from '../src/domain/group-b-reminders.ts';
+import { editedStudentReminder, escapeCalendarText, readStudentReminders, reminderCalendar, reminderStatus, resolveReminderDeadline, type StudentReminder } from '../src/domain/group-b-reminders.ts';
 
 test('deadline conversion honors Dallas winter/summer and fractional time-zone offsets', () => {
   assert.deepEqual(resolveReminderDeadline('2026-01-20T09:00', 'America/Chicago'), { ok: true, iso: '2026-01-20T15:00:00.000Z' });
@@ -74,4 +74,28 @@ test('saved reminders validate IDs, titles, actual timezone conversion and count
   assert.equal(readStudentReminders([reminder, reminder]), null);
   assert.equal(readStudentReminders(Array.from({ length: 31 }, (_, index) => ({ ...reminder, id: `reminder-${index}` }))), null);
   assert.throws(() => reminderCalendar({ ...reminder, utcISO: 'invalid' }), /could not be exported/);
+});
+
+
+test('a completed reminder edit recalculates its instant and preserves its source and identity', () => {
+  const original = { ...reminder, sourceId: 'orientation', templateId: 'orientation', done: true };
+  const result = editedStudentReminder(original, { title: '  Bring checklist  ', localDateTime: '2027-01-13T16:45', timeZone: ' Asia/Kolkata ' });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.reminder.utcISO, '2027-01-13T11:15:00.000Z');
+  assert.equal(result.reminder.title, 'Bring checklist');
+  assert.equal(result.reminder.timeZone, 'Asia/Kolkata');
+  assert.equal(result.reminder.id, original.id);
+  assert.equal(result.reminder.sourceId, original.sourceId);
+  assert.equal(result.reminder.templateId, original.templateId);
+  assert.equal(result.reminder.done, true);
+  assert.equal(original.localDateTime, reminder.localDateTime);
+});
+
+test('incomplete and invalid reminder drafts never alter the committed reminder', () => {
+  const original = structuredClone(reminder);
+  for (const patch of [{localDateTime: '2027-01-13T'}, {localDateTime: 'T14:00'}, {localDateTime: '2027-03-14T02:30'}, {title: '  '}, {timeZone: 'Not/A_Zone'}]) {
+    assert.equal(editedStudentReminder(reminder, { ...reminder, ...patch }).ok, false);
+    assert.deepEqual(reminder, original);
+  }
 });

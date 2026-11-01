@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, BusFront, CarFront, ExternalLink } from 'lucide-react';
 import type { Answers } from '@/lib/model';
 import { effectiveHasCar } from '@/domain/plan';
+import { ProviderActions, ProviderReviewsButton } from './provider-reviews';
 import { LocationMapButton } from './location-map';
 import { RENTAL_OPTIONS, RENTAL_COMPARISON_NOTE, TRANSPORT_OPTIONS_REVIEWED, TRANSIT_MODE_LABELS, wantsRentalGuide } from '@/data/transport-options';
 
@@ -12,7 +13,7 @@ export function RentalCarGuide({answers,editPath}:{answers:Answers;editPath:stri
   return <section className="local-options" aria-label="Rental car guide">
     <div className="local-heading"><span className="local-icon"><CarFront size={20}/></span><div><h3>Find a rental car for your plans</h3><p>Rental options around Richardson</p></div></div>
     <p className="local-disclosure">{RENTAL_COMPARISON_NOTE}</p>
-    <div className="provider-list transporter-list">{RENTAL_OPTIONS.map(provider=><article key={provider.id}><div><h4>{provider.name}</h4><p>{provider.address}</p><p>{provider.description}</p><div className="campus-card-actions"><LocationMapButton name={provider.name} address={`${provider.address} · Approximate address pin`} latitude={provider.coordinates.latitude} longitude={provider.coordinates.longitude}/><a className="provider-source" href={provider.requirementsUrl} target="_blank" rel="noopener noreferrer">Check rental requirements <ExternalLink size={12}/></a></div></div><a href={provider.url} target="_blank" rel="noopener noreferrer" aria-label={`Explore ${provider.name}`}>Explore rentals <ExternalLink size={13}/></a></article>)}</div>
+    <div className="provider-list transporter-list">{RENTAL_OPTIONS.map(provider=><article key={provider.id}><div><h4 translate="no">{provider.name}</h4><p translate="no">{provider.address}</p><p>{provider.description}</p><div className="campus-card-actions"><LocationMapButton name={provider.name} address={`${provider.address} · Approximate address pin`} latitude={provider.coordinates.latitude} longitude={provider.coordinates.longitude}/><a className="provider-source" href={provider.requirementsUrl} target="_blank" rel="noopener noreferrer">Check rental requirements <ExternalLink size={12}/></a></div></div><ProviderActions><a href={provider.url} target="_blank" rel="noopener noreferrer" aria-label={`Explore ${provider.name}`}>Explore rentals <ExternalLink size={13}/></a><ProviderReviewsButton provider={provider} category="rental"/></ProviderActions></article>)}</div>
     <a className="official-compare" href="https://www.dfwairport.com/explore/transportation/rentalcars/" target="_blank" rel="noopener noreferrer"><span><strong>Picking up a car when you land?</strong><small>Compare options in DFW Airport’s official rental directory</small></span><ExternalLink size={18}/></a>
     <p className="form-hint">Local and airport pickup can have different hours, fees, and requirements. CampusBridge does not book a car or send your details. Sources reviewed {TRANSPORT_OPTIONS_REVIEWED}.</p>
     <p className="form-hint">Once you arrange a car, update your car access to Yes to see parking and nearby fuel options. You can change your transport plans later.</p>

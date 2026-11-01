@@ -44,3 +44,6 @@
 .mapControls p { margin: .4rem 0 .7rem; }
 .tools :is(button, a, input, textarea, select):focus-visible, .mapControls :is(button, a):focus-visible { outline: 3px solid #79528e; outline-offset: 3px; }
 @media (max-width: 640px) { .grid, .sources, .concepts { grid-template-columns: minmax(0, 1fr); } .panel { border-radius: 12px; } .actions { align-items: stretch; flex-direction: column; } }
+
+.result a.routeButton { background: #56396b; border-color: #56396b; color: #fff; text-decoration: none; }
+.result a.routeButton:hover { background: #402950; border-color: #402950; color: #fff; }

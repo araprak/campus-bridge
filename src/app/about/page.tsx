@@ -22,7 +22,7 @@ export default function About() {
             <div className={styles.portrait}>
               <img src={`/team/${member.photo}`} alt={member.name} width={member.width} height={member.height}/>
             </div>
-            <figcaption>{member.name}</figcaption>
+            <figcaption translate="no">{member.name}</figcaption>
           </figure>
         </li>)}
       </ul>

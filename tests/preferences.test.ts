@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { preferencePatch } from '../src/domain/preferences.ts';
+import { hasUpdatedPreferences, preferencePatch } from '../src/domain/preferences.ts';
 import type { Answers } from '../src/lib/model';
 const base:Answers={arrivalDate:'2027-01-15',housingLocation:'off_campus',housingType:'apartment',household:'roommates',electricity:'unknown',internet:'unknown',transport:'car',hasCar:true,carArrival:'undecided',priorities:[]};
 test('a focused arrival edit preserves a newer independent transport answer',()=>{
@@ -25,4 +25,16 @@ test('unchanged fields and already-applied changes do not overwrite other prefer
 test('the visible undecided car selection can be materialized for legacy profiles',()=>{
  const legacy={...base};delete legacy.carArrival;
  assert.deepEqual(preferencePatch(legacy,legacy,{carArrival:'undecided'}),{patch:{carArrival:'undecided'},conflicts:[]});
+});
+test('the updated-plan handoff requires a successful save and a change from the entry answers',()=>{
+ const changed={...base,internet:'not_included' as const};
+ assert.equal(hasUpdatedPreferences(base,changed,false),false);
+ assert.equal(hasUpdatedPreferences(base,base,true),false);
+ assert.equal(hasUpdatedPreferences(base,changed,true),true);
+ assert.equal(hasUpdatedPreferences(base,{...changed,internet:base.internet},true),false);
+});
+test('the updated-plan handoff compares answer values rather than object insertion order',()=>{
+ const reordered=Object.fromEntries(Object.entries(base).reverse()) as Answers;
+ assert.equal(hasUpdatedPreferences(base,reordered,true),false);
+ assert.equal(hasUpdatedPreferences(base,{...reordered,priorities:['housing']},true),true);
 });

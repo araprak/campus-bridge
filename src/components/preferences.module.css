@@ -1,0 +1,33 @@
+.editor .heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.heading > button {
+  max-width: 50%;
+  white-space: normal;
+  align-self: flex-start;
+}
+
+.editor .actions {
+  justify-content: flex-end;
+}
+
+.updated {
+  display: flex;
+  justify-content: flex-end;
+  margin: 1.5rem 0;
+}
+
+.updated a {
+  white-space: normal;
+  text-align: center;
+}

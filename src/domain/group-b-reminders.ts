@@ -2,6 +2,15 @@ import { SPRING_2027_DEADLINES, SPRING_2027_SOURCES } from '../data/spring-2027.
 export type StudentReminder = { id: string; title: string; localDateTime: string; timeZone: string; utcISO: string; done: boolean; sourceId?: string; templateId?: string };
 export type DeadlineResult = { ok: true; iso: string } | { ok: false; message: string };
 
+export function editedStudentReminder(reminder: StudentReminder, draft: Pick<StudentReminder, 'title' | 'localDateTime' | 'timeZone'>): { ok: true; reminder: StudentReminder } | { ok: false; message: string } {
+  const title = draft.title.trim();
+  if (!title || title.length > 120) return { ok: false, message: 'Enter a title of up to 120 characters.' };
+  const timeZone = draft.timeZone.trim();
+  const deadline = resolveReminderDeadline(draft.localDateTime, timeZone);
+  if (!deadline.ok) return deadline;
+  return { ok: true, reminder: { ...reminder, title, localDateTime: draft.localDateTime, timeZone, utcISO: deadline.iso } };
+}
+
 function wallTime(instant: number, timeZone: string) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(instant);
   const part = (type: string) => parts.find(p => p.type === type)!.value;

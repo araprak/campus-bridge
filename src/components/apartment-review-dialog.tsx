@@ -40,7 +40,7 @@ function GoogleReviewWidget({ apartment, retry, onRetry, loaderFailed }: { apart
       <p>{empty ? 'Check the community’s listing on Google Maps below.' : 'Try again, or open the community on Google Maps below.'}</p>
       <button type="button" className="button button-outline" onClick={onRetry}>Try again</button>
     </div>}
-    <div ref={host} className="apartment-review-widget" hidden={failed || timedOut || empty}/>
+    <div ref={host} className="apartment-review-widget" translate="no" hidden={failed || timedOut || empty}/>
     {state.status === 'ready' && state.phase === 'details' && <p className="apartment-review-note">Reviews are supplied by Google. Google may show a selection of reviews; open the full listing below for more.</p>}
   </>;
 }
@@ -67,7 +67,7 @@ export default function ApartmentReviewDialog({ apartment, onClose }: { apartmen
   }, []);
 
   return createPortal(<dialog ref={dialog} className="apartment-review-dialog" aria-labelledby={heading} aria-describedby={address} onCancel={event => { event.preventDefault(); onClose(); }}>
-    <header><div><p className="eyebrow">RATINGS & REVIEWS</p><h2 id={heading}>{apartment.name}</h2><p id={address}>{apartment.address}</p></div><button type="button" autoFocus className="discovery-close" aria-label="Close reviews" onClick={onClose}><X size={21}/></button></header>
+    <header><div><p className="eyebrow">RATINGS & REVIEWS</p><h2 id={heading} translate="no">{apartment.name}</h2><p id={address} translate="no">{apartment.address}</p></div><button type="button" autoFocus className="discovery-close" aria-label="Close reviews" onClick={onClose}><X size={21}/></button></header>
     <div className="apartment-review-body">
       {configured ? <GoogleMapsProvider onError={onError}><GoogleReviewWidget key={retry} apartment={apartment} retry={retry} loaderFailed={loaderFailed} onRetry={() => { setLoaderFailed(false); setRetry(value => value + 1); }}/></GoogleMapsProvider>
         : <div role="status" className="apartment-review-status"><strong>In-site Google reviews are not connected yet.</strong><p>You can read this community’s reviews on Google Maps.</p></div>}

@@ -1,3 +1,7 @@
+## v2.9.0 — Clearer preferences, reviews and group tools (November 1, 2026)
+
+Preference editors have one top-right Cancel control and a saved-change link to the updated plan. Internet providers appear directly in My plan, with Google review access across the provider categories. Group A headings and route actions are clearer; Group B adds broader page translations, optional quote entry, bottom save controls and a reminder draft editor. [Release notes](docs/releases/v2.9.0.md).
+
 ## v2.8.0 — Group B website languages (October 28, 2026)
 
 Group B’s core interface supports the 17 requested languages in alphabetical order, with a host-only remembered preference and Arabic/Urdu right-to-left layout. Translations stay local; entered and official source content retain their original language. [Release notes](docs/releases/v2.8.0.md).

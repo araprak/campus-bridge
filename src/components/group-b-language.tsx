@@ -3,12 +3,19 @@ import { useEffect,useId,useRef,useState } from 'react';
 import { GROUP_B_LANGUAGE_COOKIE,WEBSITE_LANGUAGES,languageText,readWebsiteLanguage,websiteLanguageInfo,type WebsiteLanguage,type LanguageDictionary } from '@/domain/group-b-language';
 import styles from './group-b-language.module.css';
 
-const loadLanguage:Record<Exclude<WebsiteLanguage,'en'>,()=>Promise<{default:Record<string,string>}>>={
+const loadCoreLanguage:Record<Exclude<WebsiteLanguage,'en'>,()=>Promise<{default:Record<string,string>}>>={
  ar:()=>import('@/data/locales/ar.json'),'yue-Hant':()=>import('@/data/locales/yue-Hant.json'),
  fr:()=>import('@/data/locales/fr.json'),de:()=>import('@/data/locales/de.json'),hi:()=>import('@/data/locales/hi.json'),it:()=>import('@/data/locales/it.json'),
  ja:()=>import('@/data/locales/ja.json'),kn:()=>import('@/data/locales/kn.json'),ko:()=>import('@/data/locales/ko.json'),ml:()=>import('@/data/locales/ml.json'),
  'zh-Hans':()=>import('@/data/locales/zh-Hans.json'),pt:()=>import('@/data/locales/pt.json'),es:()=>import('@/data/locales/es.json'),ta:()=>import('@/data/locales/ta.json'),te:()=>import('@/data/locales/te.json'),ur:()=>import('@/data/locales/ur.json'),
 };
+async function loadLanguage(language:Exclude<WebsiteLanguage,'en'>):Promise<{default:LanguageDictionary}>{
+ const[core,pages,guidance,services]=await Promise.all([
+  loadCoreLanguage[language](),import(`@/data/locales/pages/${language}.json`),
+  import(`@/data/locales/guidance/${language}.json`),import(`@/data/locales/services/${language}.json`),
+ ]);
+ return{default:{...core.default,...pages.default,...guidance.default,...services.default}};
+}
 const helper='Interface text changes. Your entries and official source content stay in their original language.';
 const ignored='script,style,noscript,textarea,input,code,pre,[translate="no"],[data-user-content],[data-language-control],[contenteditable="true"]';
 type Original={source:string;written:string};
@@ -16,9 +23,9 @@ type Original={source:string;written:string};
 export function GroupBLanguage({initialLanguage='en'}:{initialLanguage?:WebsiteLanguage}){
  const id=useId(),[language,setLanguage]=useState<WebsiteLanguage>(initialLanguage),[dictionary,setDictionary]=useState<LanguageDictionary>({}),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const textRecords=useRef(new WeakMap<Text,Original>()),attributeRecords=useRef(new WeakMap<Element,Map<string,Original>>());
- const activeDictionary=useRef<LanguageDictionary>({});
+ const activeDictionary=useRef<LanguageDictionary>({}),titleRecord=useRef<Original|null>(null);
  useEffect(()=>{let active=true;setBusy(true);setError('');
-  const load=language==='en'?Promise.resolve({default:{}}):loadLanguage[language]();
+  const load=language==='en'?Promise.resolve({default:{}}):loadLanguage(language);
   load.then(value=>{if(active){setDictionary(value.default);setBusy(false);}}).catch(()=>{if(active){setError('This language could not be loaded. Please try again.');setBusy(false);}});
   return()=>{active=false;};
  },[language]);
@@ -26,6 +33,10 @@ export function GroupBLanguage({initialLanguage='en'}:{initialLanguage?:WebsiteL
   activeDictionary.current=dictionary;let scheduled=false,stopped=false;
   const apply=()=>{
    scheduled=false;if(stopped)return;
+   const currentTitle=document.title,priorTitle=titleRecord.current;
+   const sourceTitle=priorTitle?.written===currentTitle?priorTitle.source:currentTitle;
+   const writtenTitle=sourceTitle.split(' · ').map(part=>languageText(part,activeDictionary.current)).join(' · ');
+   titleRecord.current={source:sourceTitle,written:writtenTitle};if(currentTitle!==writtenTitle)document.title=writtenTitle;
    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
    let current:Node|null;
    while((current=walker.nextNode())){
@@ -61,6 +72,6 @@ export function GroupBLanguage({initialLanguage='en'}:{initialLanguage?:WebsiteL
    {WEBSITE_LANGUAGES.map(row=><option key={row.code} value={row.code} lang={row.code}>{row.name}{row.code==='en'?'':` · ${row.native}`}</option>)}
   </select></label>
   <p lang={language}>{dictionary[helper]??helper}</p>
-  {busy&&<span role="status">Loading…</span>}{error&&<p role="alert">{error}</p>}
+  {busy&&<span role="status">{dictionary['Loading…']??'Loading…'}</span>}{error&&<p role="alert">{dictionary[error]??error}</p>}
  </div>;
 }

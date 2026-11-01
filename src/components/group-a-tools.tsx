@@ -39,7 +39,7 @@ function ArrivalAssistant({ state }: { state: StudentState }) {
     setFormError(''); if (await cloud.save(parsed)) setConsent(false);
   }
   return <section className={styles.panel} aria-labelledby={`${id}-title`} id="airport-arrival">
-    <p className={styles.kicker}>FEATURE SET 5 · TRANSPORTATION AND ARRIVAL</p>
+    <p className={styles.kicker}>TRANSPORTATION AND ARRIVAL</p>
     <h2 id={`${id}-title`}>From the airport to your first stop</h2>
     <p>Start with the arrival date and apartment in your shared plan, then adjust this Group A arrival plan. Saving here does not change your shared plan.</p>
     <div className={styles.result}>
@@ -69,7 +69,7 @@ function ArrivalAssistant({ state }: { state: StudentState }) {
       </fieldset>
       <p className={styles.note} id={`${id}-privacy`}>Changes stay on this page until you explicitly save. Opening directions sends the airport and destination to Google Maps. Saving sends the arrival date, destination and checklist to your CampusBridge account in Supabase; a custom address may be a precise location. Save it only if you are comfortable storing it there.</p>
     </form>
-    {shown && route && <div className={styles.result} aria-live="polite"><h3>Your arrival route</h3><p><strong>{ARRIVAL_AIRPORTS[value.airport].name}</strong> → {destination}</p><p>{value.travel === 'transit' ? ARRIVAL_AIRPORTS[value.airport].transit : value.travel === 'pickup' ? 'Agree on the correct terminal and permitted pickup point with your driver. Confirm the current fare or pickup arrangement before leaving.' : 'Confirm your rental or driver arrangements and the airport pickup location. Check current campus parking permits if you will park at UTD.'}</p><a className="button" href={route} target="_blank" rel="noopener noreferrer">Open {value.travel === 'transit' ? 'transit' : 'driving'} directions ↗</a><p className={styles.note}>Choose your actual terminal in Google Maps. CampusBridge does not provide live fares, schedules or availability.</p></div>}
+    {shown && route && <div className={styles.result} aria-live="polite"><h3>Your arrival route</h3><p><strong>{ARRIVAL_AIRPORTS[value.airport].name}</strong> → {destination}</p><p>{value.travel === 'transit' ? ARRIVAL_AIRPORTS[value.airport].transit : value.travel === 'pickup' ? 'Agree on the correct terminal and permitted pickup point with your driver. Confirm the current fare or pickup arrangement before leaving.' : 'Confirm your rental or driver arrangements and the airport pickup location. Check current campus parking permits if you will park at UTD.'}</p><a className={`button ${styles.routeButton}`} href={route} target="_blank" rel="noopener noreferrer">Open {value.travel === 'transit' ? 'transit' : 'driving'} directions ↗</a><p className={styles.note}>Choose your actual terminal in Google Maps. CampusBridge does not provide live fares, schedules or availability.</p></div>}
     <h3>Arrival day checklist</h3>
     {firstNightGap && <p className={styles.result}><strong>Your lease starts after your arrival.</strong> Your shared plan says {lease}; this arrival plan says {value.arrivalDate}. Confirm a temporary first-night stay and how to reach it before you travel.</p>}
     {!lease && <p className={styles.note}>Your shared plan has no lease start date. Confirm when you can collect your keys and whether you need a temporary stay.</p>}
@@ -109,7 +109,7 @@ function ExpansionResearch() {
     setNotice('Worksheet download started. If your browser asks, choose where to save it. Your notes remain on this page until you clear it or reload.');
   }
   return <section className={styles.panel} aria-labelledby={`${id}-title`} id="expansion-research">
-    <p className={styles.kicker}>FEATURE SET 12 · CAMPUS EXPANSION AND PREMIUM OPTIONS</p>
+    <p className={styles.kicker}>CAMPUS EXPANSION AND PREMIUM OPTIONS</p>
     <h2 id={`${id}-title`}>Team research</h2>
     <p><strong className={styles.badge}>Research only</strong> Compare a possible next step, record the evidence and download a worksheet for the team. These concepts are not available services.</p>
     <div className={styles.concepts} role="group" aria-label="Research concept">{EXPANSION_CONCEPTS.map(item => <button key={item.id} type="button" aria-pressed={concept === item.id} onClick={() => { setConcept(item.id); setNotice(''); }}><strong>{item.title}</strong><span>{item.scope}</span></button>)}</div>
@@ -133,7 +133,7 @@ export function GroupATools({ state, accountId, busy, onLocationSave }: { state:
   return <div className={styles.tools}>
     <header className={styles.intro}><p className={styles.kicker}>CAMPUSBRIDGE · GROUP A</p><h1>Explore, arrive and plan what comes next</h1><p>Group A brings together the map experience, airport and campus transportation, and research into future campus and premium concepts.</p></header>
     <nav className={styles.jumpLinks} aria-label="Group A tools"><a href="#maps-experience">Maps</a><a href="#airport-arrival">Transportation and arrival</a><a href="#expansion-research">Team research</a></nav>
-    <section className={styles.panel} id="maps-experience" aria-labelledby="group-a-maps-title"><p className={styles.kicker}>FEATURE SET 3 · GOOGLE MAPS EXPERIENCE</p><h2 id="group-a-maps-title">Explore homes with control over the map</h2><p>Keep the list and map in sync, switch views on your phone and explore nearby places. The map loads when you ask, and you can pause it while continuing with the list.</p><button type="button" className="button button-outline" aria-expanded={exploring} aria-controls="group-a-housing-explorer" onClick={() => setExploring(current => !current)}>{exploring ? 'Close housing explorer' : 'Open housing explorer'}</button>{exploring && <div id="group-a-housing-explorer"><HousingOptions comparisonKey={comparisonSessionKey('account', accountId)} answers={state.answers} busy={busy} onSave={onLocationSave} groupAEnhancements/></div>}<OnCampusHousing/></section>
+    <section className={styles.panel} id="maps-experience" aria-labelledby="group-a-maps-title"><p className={styles.kicker}>GOOGLE MAPS EXPERIENCE</p><h2 id="group-a-maps-title">Explore homes with control over the map</h2><p>Keep the list and map in sync, switch views on your phone and explore nearby places. The map loads when you ask, and you can pause it while continuing with the list.</p><button type="button" className="button button-outline" aria-expanded={exploring} aria-controls="group-a-housing-explorer" onClick={() => setExploring(current => !current)}>{exploring ? 'Close housing explorer' : 'Open housing explorer'}</button>{exploring && <div id="group-a-housing-explorer"><HousingOptions comparisonKey={comparisonSessionKey('account', accountId)} answers={state.answers} busy={busy} onSave={onLocationSave} groupAEnhancements/></div>}<OnCampusHousing/></section>
     <ArrivalAssistant state={state}/>
     <ExpansionResearch/>
   </div>;
