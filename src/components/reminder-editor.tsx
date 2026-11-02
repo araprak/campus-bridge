@@ -34,7 +34,7 @@ export function ReminderEditor({ reminder, onUpdate, onEditingChange, children }
       <ReminderDateTime id={id} value={localDateTime} onChange={setLocalDateTime} required/>
       <label className={styles.field} htmlFor={`${id}-zone`}>Time zone<input id={`${id}-zone`} value={timeZone} required maxLength={80} list={`${id}-zones`} onChange={event => setTimeZone(event.target.value)}/></label>
       <datalist id={`${id}-zones`}>{['America/Chicago', 'Asia/Kolkata', 'Asia/Seoul', 'UTC'].map(zone => <option key={zone} value={zone} translate="no">{zone}</option>)}</datalist>
-      <p className={styles.note}>Finish editing, then choose Update reminder. Choose Save to my account below to keep the updated list across devices.</p>
+      <p className={styles.note}>Update reminder saves your changes to your account. If email is enabled, an updated copy is sent immediately.</p>
       <div className={styles.actions}><button type="submit" disabled={!dirty}>Update reminder</button>{dirty && <button type="button" onClick={discard}>Discard reminder edits</button>}</div>
       {error && <p className={styles.error} role="alert">{error}</p>}
     </form>

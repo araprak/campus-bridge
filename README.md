@@ -1,4 +1,7 @@
-## v2.9.0 — Clearer preferences, reviews and group tools (November 1, 2026)
+# CampusBridge v2.10.0
+
+Group B reminders now save immediately and email enabled reminders to the confirmed account address through the existing email provider. Sending status and safe retry controls are shown separately from storage. [Release notes](docs/releases/v2.10.0.md).
+
 
 Preference editors have one top-right Cancel control and a saved-change link to the updated plan. Internet providers appear directly in My plan, with Google review access across the provider categories. Group A headings and route actions are clearer; Group B adds broader page translations, optional quote entry, bottom save controls and a reminder draft editor. [Release notes](docs/releases/v2.9.0.md).
 

@@ -1,5 +1,27 @@
 [
   {
+    "kind": "release",
+    "version": "2.10.0",
+    "label": "v2.10.0",
+    "date": "2026-11-02",
+    "title": "Saved reminders and immediate account emails",
+    "notesPath": "docs/releases/v2.10.0.md",
+    "features": [
+      {
+        "title": "Group B: Reminders save immediately",
+        "summary": "Adding, enabling, editing, completing or removing a reminder immediately saves the change to the signed-in account."
+      },
+      {
+        "title": "Group B: Immediate reminder emails",
+        "summary": "Enable a reminder to email its details directly to the confirmed account email; edited enabled reminders send an updated copy."
+      },
+      {
+        "title": "Group B: Visible email status and safe retries",
+        "summary": "Storage and sending states are separate, with durable email requests, duplicate protection and retry controls."
+      }
+    ]
+  },
+  {
     "version": "2.9.0",
     "label": "v2.9.0",
     "kind": "release",
@@ -37,7 +59,7 @@
       },
       {
         "title": "Group B: Saving after editing",
-        "summary": "Place each tool\u2019s optional account-saving controls below its entries."
+        "summary": "Place each tool’s optional account-saving controls below its entries."
       },
       {
         "title": "Group B: Budget guidance for new students",
@@ -179,7 +201,7 @@
       },
       {
         "title": "About journey",
-        "summary": "Read the team\u2019s journey from a student research project to the First 30 Days Navigator before the team photos and names."
+        "summary": "Read the team’s journey from a student research project to the First 30 Days Navigator before the team photos and names."
       }
     ]
   },
@@ -197,7 +219,7 @@
       },
       {
         "title": "Team About page",
-        "summary": "See the four team members\u2019 supplied photos and names on the approved About page."
+        "summary": "See the four team members’ supplied photos and names on the approved About page."
       },
       {
         "title": "Linked release documents",
@@ -205,7 +227,7 @@
       },
       {
         "title": "Verified change-log entries",
-        "summary": "All 113 original entries remain available with implemented and verified status from the project owner\u2019s October 24 confirmation."
+        "summary": "All 113 original entries remain available with implemented and verified status from the project owner’s October 24 confirmation."
       }
     ]
   },
@@ -320,7 +342,7 @@
     "label": "v1.2",
     "kind": "historical",
     "title": "Expanded customer-journey feedback and usability requests",
-    "period": "October 6\u20137, 2026",
+    "period": "October 6–7, 2026",
     "notesPath": "docs/history/v1.2.md",
     "count": 14,
     "statuses": [

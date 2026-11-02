@@ -1,5 +1,5 @@
 import { SPRING_2027_DEADLINES, SPRING_2027_SOURCES } from '../data/spring-2027.ts';
-export type StudentReminder = { id: string; title: string; localDateTime: string; timeZone: string; utcISO: string; done: boolean; sourceId?: string; templateId?: string };
+export type StudentReminder = { id: string; title: string; localDateTime: string; timeZone: string; utcISO: string; done: boolean; sourceId?: string; templateId?: string; emailEnabled?: boolean };
 export type DeadlineResult = { ok: true; iso: string } | { ok: false; message: string };
 
 export function editedStudentReminder(reminder: StudentReminder, draft: Pick<StudentReminder, 'title' | 'localDateTime' | 'timeZone'>): { ok: true; reminder: StudentReminder } | { ok: false; message: string } {
@@ -54,14 +54,15 @@ export function readStudentReminders(value: unknown): StudentReminder[] | null {
   for (const row of value) {
     if (!row || typeof row !== 'object' || typeof row.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(row.id) || ids.has(row.id)
       || typeof row.title !== 'string' || !row.title.trim() || row.title.length > 120 || typeof row.localDateTime !== 'string'
-      || typeof row.timeZone !== 'string' || typeof row.done !== 'boolean') return null;
+      || typeof row.timeZone !== 'string' || typeof row.done !== 'boolean'
+      || (row.emailEnabled !== undefined && typeof row.emailEnabled !== 'boolean')) return null;
     const deadline = resolveReminderDeadline(row.localDateTime, row.timeZone);
     if (!deadline.ok || row.utcISO !== deadline.iso) return null;
     if (row.sourceId !== undefined && !SPRING_2027_SOURCES.some(source => source.id === row.sourceId)) return null;
     if (row.templateId !== undefined && row.templateId !== 'arrival' && !SPRING_2027_DEADLINES.some(template => template.id === row.templateId)) return null;
     if (row.templateId && row.templateId !== 'arrival' && SPRING_2027_DEADLINES.find(template => template.id === row.templateId)?.sourceId !== row.sourceId) return null;
     ids.add(row.id);
-    result.push({ id: row.id, title: row.title.trim(), localDateTime: row.localDateTime, timeZone: row.timeZone, utcISO: deadline.iso, done: row.done, ...(row.sourceId ? {sourceId:row.sourceId}:{}), ...(row.templateId ? {templateId:row.templateId}:{}) });
+    result.push({ id: row.id, title: row.title.trim(), localDateTime: row.localDateTime, timeZone: row.timeZone, utcISO: deadline.iso, done: row.done, ...(row.sourceId ? {sourceId:row.sourceId}:{}), ...(row.templateId ? {templateId:row.templateId}:{}), ...(row.emailEnabled !== undefined ? {emailEnabled:row.emailEnabled}:{}) });
   }
   return result;
 }
