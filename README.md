@@ -1,4 +1,19 @@
-# CampusBridge v2.10.0
+Warning: truncated output (original token count: 9054)
+Total output lines: 232
+
+# CampusBridge
+
+CampusBridge is a personalized arrival and first-30-days guide for incoming international students at UT Dallas. Students can build a plan for housing, utilities, transportation, campus support, and daily life, with tasks organized around their arrival.
+
+[Visit CampusBridge](https://campusbridgeguide.com/) · [Meet the team](https://campusbridgeguide.com/about) · [See the release history](docs/releases/README.md)
+
+![CampusBridge landing page with links to build a plan and explore the demo](docs/assets/campusbridge-home.jpg)
+
+**Team.** Product Alchemy, an independent student team for MIS 6393 at UT Dallas. Kavya Vinod, Sai Akshay Jonnalagadda, Songyi Baek, and Aravind Venkatakrishna built CampusBridge together.
+
+**Aravind’s contribution.** Product direction and experience refinement, including user journeys, source quality, feature scope, and release acceptance. The team used AI-assisted implementation.
+
+## v2.10.0 — Group B reminders
 
 Group B reminders now save immediately and email enabled reminders to the confirmed account address through the existing email provider. Sending status and safe retry controls are shown separately from storage. [Release notes](docs/releases/v2.10.0.md).
 
@@ -97,9 +112,7 @@ Use Node.js **22.18 or later** and npm. From the `campusbridge` directory:
 ```sh
 npm ci
 npm run dev
-```
-
-Open `http://127.0.0.1:3000`. Public informational pages need no credentials; setup and the plan require signup or login. For account integration, copy `.env.example` to `.env.local` and enter values privately, apply the migrations and configure the email settings below. Keep the account flag false until configuration is ready; there is no demo fallback. Never commit secrets.
+```…54 tokens truncated…ly the migrations and configure the email settings below. Keep the account flag false until configuration is ready; there is no demo fallback. Never commit secrets.
 
 ```sh
 npm test
