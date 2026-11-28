@@ -1,5 +1,14 @@
 import type { Answers } from '../lib/model';
 
+/** Starter answers intentionally omit saved home, ZIP, lease and car-arrival details. */
+export function defaultPreferenceAnswers(arrivalDate: string): Answers {
+  return {
+    arrivalDate, housingLocation: 'off_campus', housingType: 'apartment', household: 'roommates',
+    electricity: 'unknown', internet: 'unknown', hasCar: false, transport: 'transit',
+    transitMode: 'undecided', rentalHelp: 'undecided', priorities: [],
+  };
+}
+
 const dependencies: (keyof Answers)[][] = [
   ['transport','hasCar','transitMode','rentalHelp','carArrival'],
   ['housingLocation','housingType','housingCommunity','housingZip','leaseStartDate','electricity','internet'],

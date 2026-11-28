@@ -1,5 +1,5 @@
 'use client';
-import { useEffect,useId,useRef,useState } from 'react';
+import { useEffect,useId,useRef,useState,useSyncExternalStore } from 'react';
 import { GROUP_B_LANGUAGE_COOKIE,WEBSITE_LANGUAGES,languageText,readWebsiteLanguage,websiteLanguageInfo,type WebsiteLanguage,type LanguageDictionary } from '@/domain/group-b-language';
 import styles from './group-b-language.module.css';
 
@@ -19,6 +19,17 @@ async function loadLanguage(language:Exclude<WebsiteLanguage,'en'>):Promise<{def
 const helper='Interface text changes. Your entries and official source content stay in their original language.';
 const ignored='script,style,noscript,textarea,input,code,pre,[translate="no"],[data-user-content],[data-language-control],[contenteditable="true"]';
 type Original={source:string;written:string};
+
+function subscribeLanguage(onChange:()=>void){
+ const observer=new MutationObserver(onChange);
+ observer.observe(document.documentElement,{attributeFilter:['lang']});
+ return()=>observer.disconnect();
+}
+const activeLanguage=()=>readWebsiteLanguage(document.documentElement.lang);
+const serverLanguage=():WebsiteLanguage=>'en';
+export function useWebsiteLanguage(){
+ return useSyncExternalStore(subscribeLanguage,activeLanguage,serverLanguage);
+}
 
 export function GroupBLanguage({initialLanguage='en'}:{initialLanguage?:WebsiteLanguage}){
  const id=useId(),[language,setLanguage]=useState<WebsiteLanguage>(initialLanguage),[dictionary,setDictionary]=useState<LanguageDictionary>({}),[busy,setBusy]=useState(false),[error,setError]=useState('');

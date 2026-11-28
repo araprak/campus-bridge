@@ -37,6 +37,7 @@
 .reminders li { border: 1px solid #d9e3db; border-radius: 8px; padding: 18px; margin-bottom: 14px; overflow-wrap: anywhere; }
 .reminders li > div:first-child { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .reminders p { font-size: 13px; }
+.reminderTime { margin: 6px 0 0; }
 .badge { display: inline-block; padding: 4px 9px; font-size: 11px; font-weight: 700; border-radius: 15px; background: #f4ead4; color: #6a4a24; }
 .glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin: 22px 0; }
 .glossary > div { padding-block: 16px; border-top: 1px solid #dce5df; }

@@ -43,8 +43,20 @@ export function resolveReminderDeadline(localDateTime: string, timeZone: string)
 export function reminderStatus(reminder: StudentReminder, now = Date.now()) {
   if (reminder.done) return 'Done';
   const remaining = Date.parse(reminder.utcISO) - now;
-  if (remaining <= 0) return 'Due';
-  return remaining <= 48 * 3_600_000 ? 'Due within 48 hours' : 'Scheduled';
+  if (remaining <= 0) return remaining > -60_000 ? 'Due now' : 'Overdue';
+  const today = wallTime(now, reminder.timeZone).slice(0, 10);
+  const deadlineDate = reminder.localDateTime.slice(0, 10);
+  if (deadlineDate === today) return 'Due today';
+  // Advance the calendar date, not the reminder-zone clock, across DST changes.
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  return deadlineDate === tomorrow ? 'Due tomorrow' : 'Scheduled';
+}
+
+export function formatReminderTime(reminder: StudentReminder, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: reminder.timeZone, year: 'numeric', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  }).format(Date.parse(reminder.utcISO));
 }
 
 export function readStudentReminders(value: unknown): StudentReminder[] | null {

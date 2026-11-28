@@ -41,10 +41,42 @@ export function PreferenceEditor({section,answers,busy,onSave,compact=false,onEd
   </fieldset></form>}
  </section>;
 }
-export function MyPreferences({state,busy,onSave,planHref}:{state:StudentState;busy:boolean;onSave:PreferenceSave;planHref:string}) {
+export function MyPreferences({state,busy,onSave,onReset,planHref}:{state:StudentState;busy:boolean;onSave:PreferenceSave;onReset:()=>ReturnType<PreferenceSave>;planHref:string}) {
+ const id=useId(),dialog=useRef<HTMLDialogElement>(null);
  const [initialAnswers]=useState(()=>structuredClone(state.answers));
  const [savedSinceEntry,setSavedSinceEntry]=useState(false);
+ const [editorVersion,setEditorVersion]=useState(0);
+ const [resetError,setResetError]=useState('');
+ const [resetConflict,setResetConflict]=useState(false);
  const showUpdatedFeatures=hasUpdatedPreferences(initialAnswers,state.answers,savedSinceEntry);
  const save:PreferenceSave=async(draft,base)=>{const result=await onSave(draft,base);if(result.ok)setSavedSinceEntry(true);return result;};
- return <><div className="page-heading"><div><p className="eyebrow">YOUR STARTING POINT</p><h1>My preferences</h1><p>Change a detail. Keep your progress.</p></div></div><nav className="preference-nav" aria-label="Preference sections">{(['arrival','housing','transport','home-services','priorities'] as const).map(section=><a key={section} href={`#${section}`}>{titles[section]}</a>)}</nav>{(['arrival','housing','transport','home-services','priorities'] as const).map(section=><PreferenceEditor key={section} section={section} answers={state.answers} busy={busy} onSave={save}/>)}{showUpdatedFeatures&&<div className={styles.updated}><Link className="button" href={planHref}>View updated features <ArrowRight size={17}/></Link></div>}</>;
+ function openReset(){setResetError('');setResetConflict(false);dialog.current?.showModal();}
+ async function reset(event:React.FormEvent<HTMLFormElement>){
+  event.preventDefault();if(busy||resetConflict)return;
+  setResetError('');
+  const result=await onReset();
+  if(!result.ok){setResetError(result.error||'Your changes were not saved. Try again.');setResetConflict(!!result.conflict);return;}
+  setSavedSinceEntry(true);setEditorVersion(version=>version+1);dialog.current?.close();
+ }
+ const sections=['arrival','housing','transport','home-services','priorities'] as const;
+ return <>
+  <div className={`page-heading ${styles.pageHeading}`}>
+   <div><p className="eyebrow">YOUR STARTING POINT</p><h1>My preferences</h1><p>Change a detail. Keep your progress.</p></div>
+   <button type="button" className="button button-outline" aria-haspopup="dialog" disabled={busy} onClick={openReset}>Reset all preferences</button>
+  </div>
+  <nav className="preference-nav" aria-label="Preference sections">{sections.map(section=><a key={section} href={`#${section}`}>{titles[section]}</a>)}</nav>
+  {sections.map(section=><PreferenceEditor key={`${section}:${editorVersion}`} section={section} answers={state.answers} busy={busy} onSave={save}/>)}
+  {showUpdatedFeatures&&<div className={styles.updated}><Link className="button" href={planHref}>View updated features <ArrowRight size={17}/></Link></div>}
+  <dialog ref={dialog} className="modal card" aria-labelledby={`${id}-reset-title`} aria-describedby={`${id}-reset-description`} onCancel={event=>{if(busy)event.preventDefault();}}>
+   <h2 id={`${id}-reset-title`}>Reset all preferences?</h2>
+   <p id={`${id}-reset-description`}>Your saved choices will return to defaults, and your arrival date will reset to today in Dallas. Your account, task progress, and reminders will stay saved.</p>
+   <form onSubmit={reset} aria-busy={busy}>
+    {resetError&&<p className="notice error" role="alert">{resetError}</p>}
+    <div className={`form-actions ${styles.resetActions}`}>
+     <button type="button" autoFocus className="button button-outline" disabled={busy} onClick={()=>dialog.current?.close()}>Cancel</button>
+     <button type="submit" className="button" disabled={busy||resetConflict}>{busy?'Saving…':'Reset all preferences'}</button>
+    </div>
+   </form>
+  </dialog>
+ </>;
 }
