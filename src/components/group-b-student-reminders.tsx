@@ -2,9 +2,10 @@
 import { useCallback,useEffect,useId,useState } from 'react';
 import { tasks,type StudentState } from '@/lib/model';
 import { SPRING_2027_DEADLINES,SPRING_2027_SOURCES } from '@/data/spring-2027';
-import { readGroupBReminderDocument,readStudentReminders,reminderCalendar,reminderStatus,resolveReminderDeadline,type GroupBReminderDocument,type StudentReminder } from '@/domain/group-b-reminders';
+import { formatReminderTime,readGroupBReminderDocument,readStudentReminders,reminderCalendar,reminderStatus,resolveReminderDeadline,type GroupBReminderDocument,type StudentReminder } from '@/domain/group-b-reminders';
 import { useGroupCloudData,type GroupEmailDelivery } from './use-group-cloud-data';
 import { GroupBCloudControls } from './group-b-cloud-controls';
+import { useWebsiteLanguage } from './group-b-language';
 import { ReminderDateTime } from './reminder-date-time';
 import { ReminderEditor } from './reminder-editor';
 import styles from './group-b-tools.module.css';
@@ -21,12 +22,18 @@ function deliveryMessage(delivery:GroupEmailDelivery|undefined,unsaved:boolean){
 }
 export function GroupBStudentReminders({accountId,state}:{accountId:string;state:StudentState}){
  const id=useId(),saved=useGroupCloudData({kind:'reminders',parse:readGroupBReminderDocument,initialData:initial});
+ const language=useWebsiteLanguage();
  const [title,setTitle]=useState(''),[localDateTime,setLocalDateTime]=useState(''),[timeZone,setTimeZone]=useState('America/Chicago'),[error,setError]=useState(''),[notice,setNotice]=useState(''),[now,setNow]=useState<number|null>(null),[dates,setDates]=useState<Record<string,string>>({}),[alerts,setAlerts]=useState<Record<string,boolean>>({});
  const [pendingEditors,setPendingEditors]=useState<string[]>([]);
  const reportEditing=useCallback((reminderId:string,editing:boolean)=>setPendingEditors(current=>editing?(current.includes(reminderId)?current:[...current,reminderId]):current.includes(reminderId)?current.filter(value=>value!==reminderId):current),[]);
  const hasPendingEdits=pendingEditors.length>0;
  const blocked=saved.loading||saved.busy||saved.needsReload||saved.hasUnsaved;
- useEffect(()=>{setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),60_000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{
+  let timer:ReturnType<typeof setTimeout>;
+  const update=()=>{clearTimeout(timer);const time=Date.now();setNow(time);timer=setTimeout(update,60_000-time%60_000);};
+  update();window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);
+  return()=>{clearTimeout(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update);};
+ },[]);
  async function persist(next:GroupBReminderDocument){setError('');setNotice('');return saved.save(next);}
  async function add(input:{title:string;localDateTime:string;timeZone:string;sourceId?:string;templateId?:string}){
   if(blocked||hasPendingEdits)return false;
@@ -62,6 +69,7 @@ export function GroupBStudentReminders({accountId,state}:{accountId:string;state
  {error&&<p className={styles.error} role="alert">{error}</p>}{notice&&<p className={styles.notice} role="status">{notice}</p>}
  {saved.data.enabled&&<><h3>My reminders</h3>{saved.data.reminders.length===0&&<p>No reminders added yet.</p>}<ul className={styles.reminders}>{[...saved.data.reminders].sort((a,b)=>a.utcISO.localeCompare(b.utcISO)).map(reminder=>{const source=SPRING_2027_SOURCES.find(row=>row.id===reminder.sourceId);const originalTitle=reminder.templateId==='arrival'?'Review my arrival-day plan':SPRING_2027_DEADLINES.find(row=>row.id===reminder.templateId)?.title;const delivery=saved.emailDeliveries.find(row=>row.reminderId===reminder.id);return <li key={reminder.id}>
  <div><strong translate={originalTitle===reminder.title?undefined:'no'} dir="auto">{reminder.title}</strong><span className={styles.badge}>{now===null?'Checking time':reminderStatus(reminder,now)}</span></div>
+ <p className={`${styles.note} ${styles.reminderTime}`}><time dateTime={reminder.utcISO} dir="auto" translate="no">{formatReminderTime(reminder,language)}</time></p>
  <fieldset className={styles.loadingGuard} disabled={hasPendingEdits&&!pendingEditors.includes(reminder.id)}><legend className={styles.srOnly}>Edit this reminder</legend>
  <ReminderEditor key={`${reminder.id}:${reminder.utcISO}:${reminder.timeZone}:${reminder.title}`} reminder={reminder} onEditingChange={reportEditing} onUpdate={next=>{if(!blocked)void persist({...saved.data,reminders:saved.data.reminders.map(row=>row.id===next.id?next:row)});}}>{editing=><>
  {source&&<p className={styles.note}><a href={source.url} target="_blank" rel="noopener noreferrer">Official reference</a> · Checked {source.checkedOn}. Your edited reminder time does not change the official requirement.</p>}

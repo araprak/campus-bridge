@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { canonicalTaskId, generatePlan, taskProgress, taskState } from '../src/domain/plan.ts';
+import { defaultPreferenceAnswers } from '../src/domain/preferences.ts';
 import type { PlanAnswers, Progress, TaskTemplate } from '../src/domain/plan.ts';
 const catalog=JSON.parse(await readFile(new URL('../src/data/catalog.json',import.meta.url),'utf8'));
 const templates=catalog.tasks as TaskTemplate[];
@@ -138,6 +139,24 @@ test('additive task-state migration, old-client compatibility and access boundar
    assert.deepEqual((await db.query('select * from public.onboarding_answers')).rows,answerRows);
    assert.equal(await revision(),rev+1);await legacyRead();
    await actor(1);assert.deepEqual(await rows(),other);assert.equal(await revision(),otherRevision);
+  });
+
+  await t.test('preference reset replaces only the current account’s answers and rejects a stale reset',async()=>{
+   async function savedAnswers(){return (await db.query<{answers:unknown;completed_at:string}>('select answers,completed_at::text from public.onboarding_answers')).rows[0];}
+   await actor(1);const other=await savedAnswers();const otherRevision=await revision();
+   await actor(0);await save('arrange-electricity','completed');await save('arrange-home-internet','not_applicable');
+   await db.query('select public.save_student_profile($1,$2,$3)',['Alex',{...answers,transport:'car',hasCar:true,carArrival:'ship',priorities:['housing']},await revision()]);
+   const old=await savedAnswers(),progressBefore=await rows(),rev=await revision();
+   const defaults=defaultPreferenceAnswers('2026-11-28');
+   await assert.rejects(db.query('select public.save_student_profile($1,$2,$3)',['Alex',defaults,rev-1]),/revision_conflict/);
+   assert.deepEqual(await savedAnswers(),old);
+   await db.query('select public.save_student_profile($1,$2,$3)',['Alex',defaults,rev]);
+   assert.deepEqual(await savedAnswers(),{answers:defaults,completed_at:old.completed_at});
+   assert.deepEqual(await rows(),progressBefore);
+   assert.equal((await db.query<{display_name:string}>('select display_name from public.profiles')).rows[0].display_name,'Alex');
+   assert.equal(await revision(),rev+1);
+   for(const key of ['housingCommunity','housingZip','leaseStartDate','carArrival'])assert.equal(key in defaults,false);
+   await actor(1);assert.deepEqual(await savedAnswers(),other);assert.equal(await revision(),otherRevision);
   });
 
   await t.test('current SQL/UI applicability agrees across all 288 profiles and legacy IDs map to the same active canonical task',async()=>{

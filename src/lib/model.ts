@@ -1,5 +1,6 @@
 import catalog from '@/data/catalog.json';
 import { effectiveHasCar, generatePlan, TRANSIT_MODE_OPTIONS, RENTAL_HELP_OPTIONS, type PlanAnswers, type TaskTemplate, type Progress, type Transport, type TransitMode, type RentalHelp } from '@/domain/plan';
+import { defaultPreferenceAnswers } from '@/domain/preferences';
 export { TRANSIT_MODE_OPTIONS, RENTAL_HELP_OPTIONS, type TransitMode, type RentalHelp } from '@/domain/plan';
 export const categoryLabels = { housing:'Housing & Move-In', transportation:'Transportation', services:'Services & Bills', campus:'Campus Support', daily_life:'Essential Daily Life' };
 export const horizonLabels = { first_48_hours:'First 48 Hours', first_week:'First Week', first_30_days:'First Month' };
@@ -11,7 +12,7 @@ export type Task = TaskTemplate & { why: string; steps: string[]; help: string; 
 export const tasks = catalog.tasks as Task[];
 export const resources = catalog.resources;
 export function dallasDate() { return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
-export function initialState(demo = false): StudentState { return { version:1,name:demo?'Alex':'',answers:{arrivalDate:dallasDate(),housingLocation:'off_campus',housingType:'apartment',household:'roommates',electricity:'unknown',internet:'unknown',hasCar:false,transport:'transit',transitMode:'undecided',rentalHelp:'undecided',priorities:[]},progress:{},onboardingComplete:false,revision:0 }; }
+export function initialState(demo = false): StudentState { return { version:1,name:demo?'Alex':'',answers:defaultPreferenceAnswers(dallasDate()),progress:{},onboardingComplete:false,revision:0 }; }
 
 /** Keep hidden follow-up answers from reappearing after a transportation change. */
 export function updateTransportAnswers(answers: Answers, patch: Partial<Answers> = {}): Answers {

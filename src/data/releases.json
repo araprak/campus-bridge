@@ -1,6 +1,24 @@
 [
   {
     "kind": "release",
+    "version": "2.11.0",
+    "label": "v2.11.0",
+    "date": "2026-11-28",
+    "title": "Reset preferences and clearer reminder times",
+    "notesPath": "docs/releases/v2.11.0.md",
+    "features": [
+      {
+        "title": "Shared: Reset all preferences",
+        "summary": "Restore starter plan preferences and clear optional saved location and car-arrival details after confirmation, without clearing your account, task progress, or reminders."
+      },
+      {
+        "title": "Group B: Exact reminder times and clearer statuses",
+        "summary": "See the saved date and time in the reminder’s time zone, with calendar-day statuses instead of a broad 48-hour badge."
+      }
+    ]
+  },
+  {
+    "kind": "release",
     "version": "2.10.0",
     "label": "v2.10.0",
     "date": "2026-11-02",

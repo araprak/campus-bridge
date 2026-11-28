@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editedStudentReminder, escapeCalendarText, readStudentReminders, reminderCalendar, reminderStatus, resolveReminderDeadline, type StudentReminder } from '../src/domain/group-b-reminders.ts';
+import { editedStudentReminder, escapeCalendarText, formatReminderTime, readStudentReminders, reminderCalendar, reminderStatus, resolveReminderDeadline, type StudentReminder } from '../src/domain/group-b-reminders.ts';
 
 test('deadline conversion honors Dallas winter/summer and fractional time-zone offsets', () => {
   assert.deepEqual(resolveReminderDeadline('2026-01-20T09:00', 'America/Chicago'), { ok: true, iso: '2026-01-20T15:00:00.000Z' });
@@ -29,12 +29,27 @@ test('invalid dates, malformed times, unsupported ranges and unknown zones are r
 
 const reminder: StudentReminder = { id: 'reminder-1', title: 'Check lease', localDateTime: '2026-10-25T09:00', timeZone: 'America/Chicago', utcISO: '2026-10-25T14:00:00.000Z', done: false };
 
-test('reminder statuses distinguish due, the 48-hour window, later and done', () => {
-  const deadline = Date.parse(reminder.utcISO);
-  assert.equal(reminderStatus(reminder, deadline), 'Due');
-  assert.equal(reminderStatus(reminder, deadline - 48 * 3_600_000), 'Due within 48 hours');
-  assert.equal(reminderStatus(reminder, deadline - 48 * 3_600_000 - 1), 'Scheduled');
-  assert.equal(reminderStatus({ ...reminder, done: true }, deadline + 1), 'Done');
+test('new reminders show calendar-day status, including a reminder several days away', () => {
+  const example = { ...reminder, localDateTime: '2026-11-28T13:58', utcISO: '2026-11-28T19:58:00.000Z' };
+  const deadline = Date.parse(example.utcISO);
+  assert.equal(reminderStatus(example, deadline - 4 * 60_000), 'Due today');
+  assert.equal(reminderStatus(example, Date.parse('2026-11-28T04:00Z')), 'Due tomorrow'); // Still Nov 27 in Dallas.
+  assert.equal(reminderStatus(example, Date.parse('2026-11-25T19:54Z')), 'Scheduled');
+  assert.equal(reminderStatus(example, deadline), 'Due now');
+  assert.equal(reminderStatus(example, deadline + 59_999), 'Due now');
+  assert.equal(reminderStatus(example, deadline + 60_000), 'Overdue');
+  assert.equal(reminderStatus({ ...example, done: true }, deadline + 60_000), 'Done');
+  assert.match(formatReminderTime(example, 'en-US'), /Nov 28, 2026.*1:58\sPM CST/);
+  assert.match(formatReminderTime(example, 'en-GB'), /28 Nov 2026.*13:58/);
+});
+
+test('tomorrow follows the reminder zone across midnight, daylight-saving change and year end', () => {
+  const spring = { ...reminder, localDateTime: '2026-03-08T09:00', utcISO: '2026-03-08T14:00:00.000Z' };
+  assert.equal(reminderStatus(spring, Date.parse('2026-03-08T05:59Z')), 'Due tomorrow');
+  assert.equal(reminderStatus(spring, Date.parse('2026-03-08T06:00Z')), 'Due today');
+  const nextYear = { ...reminder, timeZone: 'Asia/Kolkata', localDateTime: '2027-01-01T09:00', utcISO: '2027-01-01T03:30:00.000Z' };
+  assert.equal(reminderStatus(nextYear, Date.parse('2026-12-31T18:29Z')), 'Due tomorrow');
+  assert.equal(reminderStatus(nextYear, Date.parse('2026-12-31T18:30Z')), 'Due today');
 });
 
 test('calendar export escapes text, uses the resolved UTC instant, and does not claim a scheduled alert', () => {
