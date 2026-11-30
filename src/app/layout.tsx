@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { GroupSiteBanner } from '@/components/group-site-banner';
 import { GroupBLanguage } from '@/components/group-b-language';
 import { requestSiteGroup } from '@/lib/site-group';
@@ -20,5 +21,5 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const group=await requestSiteGroup();
   const language=group==='b'?readWebsiteLanguage((await cookies()).get(GROUP_B_LANGUAGE_COOKIE)?.value):'en';
   const info=websiteLanguageInfo(language);
-  return <html lang={language} dir={info.direction}><body><a className="skip-link" href="#main">Skip to content</a><GroupSiteBanner/>{group==='b'&&<GroupBLanguage initialLanguage={language}/>} {children}</body></html>;
+  return <html lang={language} dir={info.direction}><body><a className="skip-link" href="#main">Skip to content</a><GroupSiteBanner/>{group==='b'&&<GroupBLanguage initialLanguage={language}/>} {children}<Analytics /></body></html>;
 }
